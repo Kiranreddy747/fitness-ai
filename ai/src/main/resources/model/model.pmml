@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<PMML xmlns="http://www.dmg.org/PMML-4_4" xmlns:data="http://jpmml.org/jpmml-model/InlineTable" version="4.4">
+	<Header>
+		<Application name="SkLearn2PMML package" version="0.124.0"/>
+		<Timestamp>2025-12-09T06:53:07Z</Timestamp>
+	</Header>
+	<MiningBuildTask>
+		<Extension name="repr">PMMLPipeline(steps=[('prep', ColumnTransformer(transformers=[('cat', OneHotEncoder(), ['goal']),
+                                ('num', 'passthrough', ['age', 'weight'])])),
+       ('model', RandomForestClassifier(n_estimators=10, random_state=42))])</Extension>
+	</MiningBuildTask>
+	<DataDictionary>
+		<DataField name="recommended" optype="categorical" dataType="string">
+			<Value value="Burpees"/>
+			<Value value="Squats"/>
+			<Value value="Yoga"/>
+		</DataField>
+		<DataField name="goal" optype="categorical" dataType="string">
+			<Value value="maintenance"/>
+			<Value value="strength"/>
+			<Value value="weight-loss"/>
+		</DataField>
+		<DataField name="age" optype="continuous" dataType="double"/>
+		<DataField name="weight" optype="continuous" dataType="double"/>
+	</DataDictionary>
+	<MiningModel functionName="classification" algorithmName="sklearn.ensemble._forest.RandomForestClassifier">
+		<MiningSchema>
+			<MiningField name="recommended" usageType="target"/>
+			<MiningField name="goal"/>
+			<MiningField name="weight"/>
+			<MiningField name="age"/>
+		</MiningSchema>
+		<Output>
+			<OutputField name="probability(Burpees)" optype="continuous" dataType="double" feature="probability" value="Burpees"/>
+			<OutputField name="probability(Squats)" optype="continuous" dataType="double" feature="probability" value="Squats"/>
+			<OutputField name="probability(Yoga)" optype="continuous" dataType="double" feature="probability" value="Yoga"/>
+		</Output>
+		<LocalTransformations>
+			<DerivedField name="float(age)" optype="continuous" dataType="float">
+				<FieldRef field="age"/>
+			</DerivedField>
+			<DerivedField name="float(weight)" optype="continuous" dataType="float">
+				<FieldRef field="weight"/>
+			</DerivedField>
+			<DerivedField name="double(float(weight))" optype="continuous" dataType="double">
+				<FieldRef field="float(weight)"/>
+			</DerivedField>
+			<DerivedField name="double(float(age))" optype="continuous" dataType="double">
+				<FieldRef field="float(age)"/>
+			</DerivedField>
+		</LocalTransformations>
+		<Segmentation multipleModelMethod="average" missingPredictionTreatment="returnMissing">
+			<Segment id="1">
+				<True/>
+				<TreeModel functionName="classification" missingValueStrategy="nullPrediction">
+					<MiningSchema>
+						<MiningField name="goal"/>
+						<MiningField name="double(float(weight))"/>
+					</MiningSchema>
+					<Node>
+						<True/>
+						<Node score="Burpees" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="weight-loss"/>
+							<ScoreDistribution value="Burpees" recordCount="1"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Squats" recordCount="1">
+							<SimplePredicate field="double(float(weight))" operator="lessOrEqual" value="95.0"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="1"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Yoga" recordCount="1">
+							<True/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="1"/>
+						</Node>
+					</Node>
+				</TreeModel>
+			</Segment>
+			<Segment id="2">
+				<True/>
+				<TreeModel functionName="classification" missingValueStrategy="nullPrediction">
+					<MiningSchema>
+						<MiningField name="goal"/>
+					</MiningSchema>
+					<Node>
+						<True/>
+						<Node score="Squats" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="strength"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="1"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Yoga" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="maintenance"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="1"/>
+						</Node>
+						<Node score="Burpees" recordCount="1">
+							<True/>
+							<ScoreDistribution value="Burpees" recordCount="1"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+					</Node>
+				</TreeModel>
+			</Segment>
+			<Segment id="3">
+				<True/>
+				<TreeModel functionName="classification" missingValueStrategy="nullPrediction">
+					<MiningSchema>
+						<MiningField name="goal"/>
+						<MiningField name="double(float(age))"/>
+					</MiningSchema>
+					<Node>
+						<True/>
+						<Node>
+							<SimplePredicate field="double(float(age))" operator="lessOrEqual" value="27.0"/>
+							<Node score="Squats" recordCount="1">
+								<SimplePredicate field="goal" operator="equal" value="strength"/>
+								<ScoreDistribution value="Burpees" recordCount="0"/>
+								<ScoreDistribution value="Squats" recordCount="1"/>
+								<ScoreDistribution value="Yoga" recordCount="0"/>
+							</Node>
+							<Node score="Burpees" recordCount="1">
+								<True/>
+								<ScoreDistribution value="Burpees" recordCount="1"/>
+								<ScoreDistribution value="Squats" recordCount="0"/>
+								<ScoreDistribution value="Yoga" recordCount="0"/>
+							</Node>
+						</Node>
+						<Node score="Yoga" recordCount="1">
+							<True/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="1"/>
+						</Node>
+					</Node>
+				</TreeModel>
+			</Segment>
+			<Segment id="4">
+				<True/>
+				<TreeModel functionName="classification" missingValueStrategy="nullPrediction">
+					<MiningSchema>
+						<MiningField name="goal"/>
+					</MiningSchema>
+					<Node>
+						<True/>
+						<Node score="Squats" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="strength"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="1"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Yoga" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="maintenance"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="1"/>
+						</Node>
+						<Node score="Burpees" recordCount="1">
+							<True/>
+							<ScoreDistribution value="Burpees" recordCount="1"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+					</Node>
+				</TreeModel>
+			</Segment>
+			<Segment id="5">
+				<True/>
+				<TreeModel functionName="classification" missingValueStrategy="nullPrediction">
+					<MiningSchema>
+						<MiningField name="goal"/>
+					</MiningSchema>
+					<Node>
+						<True/>
+						<Node score="Burpees" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="weight-loss"/>
+							<ScoreDistribution value="Burpees" recordCount="1"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Squats" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="strength"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="1"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Yoga" recordCount="1">
+							<True/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="1"/>
+						</Node>
+					</Node>
+				</TreeModel>
+			</Segment>
+			<Segment id="6">
+				<True/>
+				<TreeModel functionName="classification" missingValueStrategy="nullPrediction">
+					<MiningSchema>
+						<MiningField name="goal"/>
+						<MiningField name="double(float(age))"/>
+					</MiningSchema>
+					<Node>
+						<True/>
+						<Node score="Yoga" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="maintenance"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="1"/>
+						</Node>
+						<Node score="Burpees" recordCount="1">
+							<SimplePredicate field="double(float(age))" operator="lessOrEqual" value="21.0"/>
+							<ScoreDistribution value="Burpees" recordCount="1"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Squats" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="strength"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="1"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Burpees" recordCount="1">
+							<True/>
+							<ScoreDistribution value="Burpees" recordCount="1"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+					</Node>
+				</TreeModel>
+			</Segment>
+			<Segment id="7">
+				<True/>
+				<TreeModel functionName="classification" missingValueStrategy="nullPrediction">
+					<MiningSchema>
+						<MiningField name="goal"/>
+						<MiningField name="double(float(weight))"/>
+					</MiningSchema>
+					<Node>
+						<True/>
+						<Node score="Burpees" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="weight-loss"/>
+							<ScoreDistribution value="Burpees" recordCount="1"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Squats" recordCount="1">
+							<SimplePredicate field="double(float(weight))" operator="lessOrEqual" value="95.0"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="1"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Yoga" recordCount="1">
+							<True/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="1"/>
+						</Node>
+					</Node>
+				</TreeModel>
+			</Segment>
+			<Segment id="8">
+				<True/>
+				<TreeModel functionName="classification" missingValueStrategy="nullPrediction">
+					<MiningSchema>
+						<MiningField name="goal"/>
+					</MiningSchema>
+					<Node>
+						<True/>
+						<Node score="Yoga" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="maintenance"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="1"/>
+						</Node>
+						<Node score="Burpees" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="weight-loss"/>
+							<ScoreDistribution value="Burpees" recordCount="1"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Squats" recordCount="1">
+							<True/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="1"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+					</Node>
+				</TreeModel>
+			</Segment>
+			<Segment id="9">
+				<True/>
+				<TreeModel functionName="classification" missingValueStrategy="nullPrediction">
+					<MiningSchema>
+						<MiningField name="goal"/>
+					</MiningSchema>
+					<Node>
+						<True/>
+						<Node score="Burpees" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="weight-loss"/>
+							<ScoreDistribution value="Burpees" recordCount="1"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Squats" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="strength"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="1"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Yoga" recordCount="1">
+							<True/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="1"/>
+						</Node>
+					</Node>
+				</TreeModel>
+			</Segment>
+			<Segment id="10">
+				<True/>
+				<TreeModel functionName="classification" missingValueStrategy="nullPrediction">
+					<MiningSchema>
+						<MiningField name="goal"/>
+						<MiningField name="double(float(age))"/>
+					</MiningSchema>
+					<Node>
+						<True/>
+						<Node score="Squats" recordCount="1">
+							<SimplePredicate field="goal" operator="equal" value="strength"/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="1"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Burpees" recordCount="1">
+							<SimplePredicate field="double(float(age))" operator="lessOrEqual" value="26.0"/>
+							<ScoreDistribution value="Burpees" recordCount="1"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="0"/>
+						</Node>
+						<Node score="Yoga" recordCount="1">
+							<True/>
+							<ScoreDistribution value="Burpees" recordCount="0"/>
+							<ScoreDistribution value="Squats" recordCount="0"/>
+							<ScoreDistribution value="Yoga" recordCount="1"/>
+						</Node>
+					</Node>
+				</TreeModel>
+			</Segment>
+		</Segmentation>
+	</MiningModel>
+</PMML>
